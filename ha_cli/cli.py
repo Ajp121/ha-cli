@@ -98,8 +98,9 @@ def light_off(ctx, entity_id):
 
 @light.command('list')
 @click.option('--filter', '-f', help='Filter lights by name')
+@click.option('--all', '-a', is_flag=True, help='Show all lights including unavailable ones')
 @click.pass_context
-def light_list(ctx, filter):
+def light_list(ctx, filter, all):
     """List all lights."""
     from ha_cli.setup import ensure_configured
     from ha_cli.entities import format_entity_list, filter_entities_by_name
@@ -108,6 +109,10 @@ def light_list(ctx, filter):
     
     try:
         lights = api.get_entities_by_domain('light')
+        
+        # Filter out unavailable unless --all flag is used
+        if not all:
+            lights = [light for light in lights if light.get('state', '').lower() != 'unavailable']
         
         if filter:
             lights = filter_entities_by_name(lights, filter)
@@ -171,8 +176,9 @@ def switch_off(ctx, entity_id):
 
 @switch.command('list')
 @click.option('--filter', '-f', help='Filter switches by name')
+@click.option('--all', '-a', is_flag=True, help='Show all switches including unavailable ones')
 @click.pass_context
-def switch_list(ctx, filter):
+def switch_list(ctx, filter, all):
     """List all switches."""
     from ha_cli.setup import ensure_configured
     from ha_cli.entities import format_entity_list, filter_entities_by_name
@@ -181,6 +187,10 @@ def switch_list(ctx, filter):
     
     try:
         switches = api.get_entities_by_domain('switch')
+        
+        # Filter out unavailable unless --all flag is used
+        if not all:
+            switches = [switch for switch in switches if switch.get('state', '').lower() != 'unavailable']
         
         if filter:
             switches = filter_entities_by_name(switches, filter)
@@ -410,8 +420,9 @@ def state_get(ctx, entity_id):
 @state.command('list')
 @click.option('--domain', '-d', help='Filter by domain (e.g., light, switch)')
 @click.option('--filter', '-f', help='Filter by name')
+@click.option('--all', '-a', is_flag=True, help='Show all entities including unavailable ones')
 @click.pass_context
-def state_list(ctx, domain, filter):
+def state_list(ctx, domain, filter, all):
     """List all entities or filter by domain."""
     from ha_cli.setup import ensure_configured
     from ha_cli.entities import format_entity_list, filter_entities_by_name
@@ -423,6 +434,10 @@ def state_list(ctx, domain, filter):
             entities = api.get_entities_by_domain(domain)
         else:
             entities = api.get_states()
+        
+        # Filter out unavailable unless --all flag is used
+        if not all:
+            entities = [entity for entity in entities if entity.get('state', '').lower() != 'unavailable']
         
         if filter:
             entities = filter_entities_by_name(entities, filter)

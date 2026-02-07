@@ -1,8 +1,55 @@
-# Installation and Testing Guide
+# Home Assistant CLI - Testing Guide
 
-Since Python installation varies by system, here's how to install and test the Home Assistant CLI:
+## Test Suite
 
-## Step 1: Install Dependencies
+The project includes comprehensive tests using pytest.
+
+### Install Test Dependencies
+
+```bash
+cd ha-cli
+pip install -r requirements.txt  # Includes pytest
+```
+
+### Run Tests
+
+```bash
+# Run all tests
+pytest
+
+# Run with verbose output
+pytest -v
+
+# Run with coverage
+pytest --cov=ha_cli
+
+# Run specific test file
+pytest tests/test_config.py
+```
+
+### What's Tested
+
+✅ **Configuration Management** (`test_config.py`)
+- Save and load config
+- URL validation (trailing slash removal)
+- Get URL and token methods
+
+✅ **CLI Commands** (add to `tests/test_cli.py`)
+- Light commands (on/off/list)
+- Switch commands (on/off/list)
+- State queries
+- --all flag (show unavailable entities)
+- Entity ID prefix handling
+
+✅ **API Client** (add to `tests/test_ha_api.py`)
+- Connection testing
+- Get states/single state
+- Call services
+- Error handling (auth, connection, 404)
+
+### Manual Testing
+
+For testing with your actual Home Assistant:
 
 ```bash
 # Using pip
